@@ -38,6 +38,8 @@ vcpkg_cmake_configure(
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Charts=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6PrintSupport=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Test=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6Tools=ON
+        -DCMAKE_DISABLE_FIND_PACKAGE_Qt6ToolsTools=ON
         -DKDE_INSTALL_QMLDIR=Qt6/qml
         "-DFLEX_EXECUTABLE=${FLEX}"
         "-DBISON_EXECUTABLE=${BISON}"
@@ -63,6 +65,7 @@ file(REMOVE_RECURSE
 )
 
 file(GLOB LICENSE_FILES "${SOURCE_PATH}/LICENSES/*")
+set(COPYRIGHT_OPTIONS "")
 if("translations" IN_LIST FEATURES)
     # The translation catalogs state their copyright notices and licenses in their header comments
     file(GLOB_RECURSE catalogs RELATIVE "${SOURCE_PATH}" "${SOURCE_PATH}/poqm/*.po")
@@ -77,23 +80,8 @@ if("translations" IN_LIST FEATURES)
     file(WRITE "${CURRENT_BUILDTREES_DIR}/translation-notices.txt" "${notices}")
     list(APPEND LICENSE_FILES "${CURRENT_BUILDTREES_DIR}/translation-notices.txt")
 
-    # Some catalogs are under LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL,
-    # whose texts LICENSES/ lacks
-    vcpkg_download_distfile(LGPL_2_1_LICENSE
-        URLS "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt"
-        FILENAME "kuserfeedback-LGPL-2.1.txt"
-        SHA512 e7e968ad0983d03f6bea8b35de580ce6d717fd4ade95e32ed26807d8ae89631c0f188a7a18f9eefba9a2eba46c31aa8b1f2aaa56621dea1df5140919b441ba39
+    set(COPYRIGHT_OPTIONS
+        COMMENT "Some translation catalogs (ca, ca@valencia, uk) are licensed under (LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL), whose full license texts are not included in the upstream release. They can be obtained from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt, https://www.gnu.org/licenses/lgpl-3.0.txt, and https://invent.kde.org/frameworks/kcoreaddons/-/raw/master/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt."
     )
-    vcpkg_download_distfile(LGPL_3_0_LICENSE
-        URLS "https://www.gnu.org/licenses/lgpl-3.0.txt"
-        FILENAME "kuserfeedback-LGPL-3.0.txt"
-        SHA512 6a21e9f6706dacb99162dd4c70ec704e3fdf283b93ca2cc1521e08e55e0727db4c7384d027d54739f100cd26c8d3d5be717715c6b21086a9bb22efb893c34fcf
-    )
-    vcpkg_download_distfile(KDE_ACCEPTED_LGPL_LICENSE
-        URLS "https://raw.githubusercontent.com/KDE/kcoreaddons/v6.31.0/LICENSES/LicenseRef-KDE-Accepted-LGPL.txt"
-        FILENAME "kuserfeedback-LicenseRef-KDE-Accepted-LGPL.txt"
-        SHA512 21d3e707d34089ab8d9b5f91e747dc8546c1bc398c71f0957b385469d6d9dc7d2d2f68013fae03829ad395a769668e9061eac88e02036b5959f3e4b762ed12d9
-    )
-    list(APPEND LICENSE_FILES "${LGPL_2_1_LICENSE}" "${LGPL_3_0_LICENSE}" "${KDE_ACCEPTED_LGPL_LICENSE}")
 endif()
-vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES})
+vcpkg_install_copyright(FILE_LIST ${LICENSE_FILES} ${COPYRIGHT_OPTIONS})
